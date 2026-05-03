@@ -53,18 +53,12 @@ export default function ChatPage() {
   }, [settings]);
 
   useEffect(() => {
-    if (!conversation?.model) return;
-    setCurrentModel(conversation.model);
-    setCurrentProvider(conversation.provider);
-  }, [conversation?.model, conversation?.provider]);
-
-  useEffect(() => {
     if (conversation?.messages) {
       setLocalMessages(conversation.messages.map((m) => ({
         id: m.id,
         role: m.role as "user" | "assistant",
         content: m.content,
-        createdAt: typeof m.createdAt === "string" ? m.createdAt : m.createdAt.toISOString(),
+        createdAt: new Date(m.createdAt).toISOString(),
       })));
     } else if (!conversationId) {
       setLocalMessages([]);
@@ -98,7 +92,7 @@ export default function ChatPage() {
         id: response.id,
         role: "assistant" as const,
         content: response.content,
-        createdAt: typeof response.createdAt === "string" ? response.createdAt : response.createdAt.toISOString(),
+        createdAt: new Date(response.createdAt).toISOString(),
       };
       setLocalMessages((prev) => [...prev, assistantMsg]);
 
