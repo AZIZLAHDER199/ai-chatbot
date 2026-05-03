@@ -84,6 +84,9 @@ export interface Settings {
   openaiApiKey?: string;
   anthropicApiKey?: string;
   googleApiKey?: string;
+  openrouterApiKey?: string;
+  nvidiaApiKey?: string;
+  huggingfaceApiKey?: string;
   defaultModel: string;
   defaultProvider: string;
   theme: SettingsTheme;
@@ -112,6 +115,9 @@ export interface UpdateSettingsBody {
   openaiApiKey?: string;
   anthropicApiKey?: string;
   googleApiKey?: string;
+  openrouterApiKey?: string;
+  nvidiaApiKey?: string;
+  huggingfaceApiKey?: string;
   defaultModel?: string;
   defaultProvider?: string;
   theme?: UpdateSettingsBodyTheme;

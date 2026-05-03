@@ -23,12 +23,14 @@ function ApiKeyInput({
   onChange,
   placeholder,
   isConfigured,
+  hint,
 }: {
   label: string;
   value: string;
   onChange: (v: string) => void;
   placeholder: string;
   isConfigured: boolean;
+  hint?: string;
 }) {
   const [show, setShow] = useState(false);
 
@@ -58,9 +60,43 @@ function ApiKeyInput({
           {show ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
         </button>
       </div>
+      {hint && <p className="text-[10px] text-muted-foreground">{hint}</p>}
     </div>
   );
 }
+
+const PROVIDER_GROUPS = [
+  {
+    label: "OpenAI",
+    color: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
+    keys: ["openai"],
+  },
+  {
+    label: "Anthropic",
+    color: "bg-orange-500/10 text-orange-600 dark:text-orange-400",
+    keys: ["anthropic"],
+  },
+  {
+    label: "Google",
+    color: "bg-blue-500/10 text-blue-600 dark:text-blue-400",
+    keys: ["google"],
+  },
+  {
+    label: "OpenRouter",
+    color: "bg-purple-500/10 text-purple-600 dark:text-purple-400",
+    keys: ["openrouter"],
+  },
+  {
+    label: "NVIDIA NIM",
+    color: "bg-green-500/10 text-green-600 dark:text-green-400",
+    keys: ["nvidia"],
+  },
+  {
+    label: "HuggingFace",
+    color: "bg-yellow-500/10 text-yellow-600 dark:text-yellow-400",
+    keys: ["huggingface"],
+  },
+];
 
 export default function SettingsPage() {
   const [, navigate] = useLocation();
@@ -75,6 +111,9 @@ export default function SettingsPage() {
   const [openaiKey, setOpenaiKey] = useState("");
   const [anthropicKey, setAnthropicKey] = useState("");
   const [googleKey, setGoogleKey] = useState("");
+  const [openrouterKey, setOpenrouterKey] = useState("");
+  const [nvidiaKey, setNvidiaKey] = useState("");
+  const [huggingfaceKey, setHuggingfaceKey] = useState("");
   const [defaultModel, setDefaultModel] = useState("gpt-4o-mini");
   const [defaultProvider, setDefaultProvider] = useState("openai");
   const [language, setLanguage] = useState<"en" | "ar" | "auto">("auto");
@@ -88,11 +127,25 @@ export default function SettingsPage() {
     }
   }, [settings]);
 
-  const isOpenAIConfigured = settings?.openaiApiKey === "***configured***";
-  const isAnthropicConfigured = settings?.anthropicApiKey === "***configured***";
-  const isGoogleConfigured = settings?.googleApiKey === "***configured***";
+  const isConfigured = {
+    openai: settings?.openaiApiKey === "***configured***",
+    anthropic: settings?.anthropicApiKey === "***configured***",
+    google: settings?.googleApiKey === "***configured***",
+    openrouter: (settings as any)?.openrouterApiKey === "***configured***",
+    nvidia: (settings as any)?.nvidiaApiKey === "***configured***",
+    huggingface: (settings as any)?.huggingfaceApiKey === "***configured***",
+  };
 
   const availableModels = models.filter((m) => m.available);
+
+  const PROVIDER_LABELS: Record<string, string> = {
+    openai: "OpenAI",
+    anthropic: "Anthropic",
+    google: "Google",
+    openrouter: "OpenRouter",
+    nvidia: "NVIDIA NIM",
+    huggingface: "HuggingFace",
+  };
 
   const handleSave = async () => {
     const updates: Record<string, string> = {
@@ -104,6 +157,9 @@ export default function SettingsPage() {
     if (openaiKey) updates.openaiApiKey = openaiKey;
     if (anthropicKey) updates.anthropicApiKey = anthropicKey;
     if (googleKey) updates.googleApiKey = googleKey;
+    if (openrouterKey) updates.openrouterApiKey = openrouterKey;
+    if (nvidiaKey) updates.nvidiaApiKey = nvidiaKey;
+    if (huggingfaceKey) updates.huggingfaceApiKey = huggingfaceKey;
 
     await updateSettings.mutateAsync({ data: updates });
     queryClient.invalidateQueries({ queryKey: getGetSettingsQueryKey() });
@@ -112,6 +168,9 @@ export default function SettingsPage() {
     setOpenaiKey("");
     setAnthropicKey("");
     setGoogleKey("");
+    setOpenrouterKey("");
+    setNvidiaKey("");
+    setHuggingfaceKey("");
     setSaved(true);
     setTimeout(() => setSaved(false), 2500);
     toast({ title: "Settings saved", description: "Your preferences have been updated." });
@@ -122,6 +181,16 @@ export default function SettingsPage() {
     { value: "light", label: "Light", icon: <Sun className="w-3.5 h-3.5" /> },
     { value: "system", label: "System", icon: <Monitor className="w-3.5 h-3.5" /> },
   ];
+
+  // Group available models by provider for the dropdown
+  const modelsByProvider = availableModels.reduce<Record<string, typeof availableModels>>(
+    (acc, m) => {
+      if (!acc[m.provider]) acc[m.provider] = [];
+      acc[m.provider].push(m);
+      return acc;
+    },
+    {}
+  );
 
   return (
     <div className="min-h-screen bg-background">
@@ -149,30 +218,66 @@ export default function SettingsPage() {
             <h2 className="text-sm font-semibold text-foreground">API Keys</h2>
           </div>
           <p className="text-xs text-muted-foreground">
-            Your API keys are stored securely and never shared. Leave blank to keep the existing key.
+            Keys are stored securely in the database. Leave a field blank to keep the existing key.
           </p>
-          <div className="space-y-4">
+
+          <div className="space-y-5">
             <ApiKeyInput
-              label="OpenAI API Key"
+              label="OpenAI"
               value={openaiKey}
               onChange={setOpenaiKey}
               placeholder="sk-..."
-              isConfigured={isOpenAIConfigured}
+              isConfigured={isConfigured.openai}
+              hint="platform.openai.com/api-keys"
             />
             <ApiKeyInput
-              label="Anthropic API Key"
+              label="Anthropic"
               value={anthropicKey}
               onChange={setAnthropicKey}
               placeholder="sk-ant-..."
-              isConfigured={isAnthropicConfigured}
+              isConfigured={isConfigured.anthropic}
+              hint="console.anthropic.com/settings/keys"
             />
             <ApiKeyInput
-              label="Google AI API Key"
+              label="Google AI"
               value={googleKey}
               onChange={setGoogleKey}
               placeholder="AIza..."
-              isConfigured={isGoogleConfigured}
+              isConfigured={isConfigured.google}
+              hint="aistudio.google.com/app/apikey"
             />
+
+            <div className="border-t border-border/50 pt-4">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-4">
+                Additional Providers
+              </p>
+              <div className="space-y-5">
+                <ApiKeyInput
+                  label="OpenRouter"
+                  value={openrouterKey}
+                  onChange={setOpenrouterKey}
+                  placeholder="sk-or-..."
+                  isConfigured={isConfigured.openrouter}
+                  hint="openrouter.ai/keys — access 300+ models from one key"
+                />
+                <ApiKeyInput
+                  label="NVIDIA NIM"
+                  value={nvidiaKey}
+                  onChange={setNvidiaKey}
+                  placeholder="nvapi-..."
+                  isConfigured={isConfigured.nvidia}
+                  hint="build.nvidia.com — access Nemotron, Llama, Mistral via NVIDIA"
+                />
+                <ApiKeyInput
+                  label="HuggingFace"
+                  value={huggingfaceKey}
+                  onChange={setHuggingfaceKey}
+                  placeholder="hf_..."
+                  isConfigured={isConfigured.huggingface}
+                  hint="huggingface.co/settings/tokens — access open-source models"
+                />
+              </div>
+            </div>
           </div>
         </section>
 
@@ -182,10 +287,9 @@ export default function SettingsPage() {
             <Cpu className="w-4 h-4 text-primary" />
             <h2 className="text-sm font-semibold text-foreground">Default Model</h2>
           </div>
-          {availableModels.length === 0 && (
+          {availableModels.length === 0 ? (
             <p className="text-xs text-muted-foreground">Add an API key above to unlock models.</p>
-          )}
-          {availableModels.length > 0 && (
+          ) : (
             <div className="space-y-1.5">
               <Label className="text-sm font-medium">Model</Label>
               <Select
@@ -200,13 +304,22 @@ export default function SettingsPage() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {availableModels.map((m) => (
-                    <SelectItem key={m.id} value={`${m.provider}:${m.id}`} className="text-sm">
-                      <div className="flex items-center gap-2">
-                        <span>{m.name}</span>
-                        <span className="text-[10px] text-muted-foreground capitalize">{m.provider}</span>
+                  {Object.entries(modelsByProvider).map(([prov, provModels]) => (
+                    <div key={prov}>
+                      <div className="px-2 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                        {PROVIDER_LABELS[prov] ?? prov}
                       </div>
-                    </SelectItem>
+                      {provModels.map((m) => (
+                        <SelectItem key={m.id} value={`${m.provider}:${m.id}`} className="text-sm">
+                          <div className="flex flex-col">
+                            <span>{m.name}</span>
+                            {m.description && (
+                              <span className="text-[10px] text-muted-foreground">{m.description}</span>
+                            )}
+                          </div>
+                        </SelectItem>
+                      ))}
+                    </div>
                   ))}
                 </SelectContent>
               </Select>
@@ -255,7 +368,7 @@ export default function SettingsPage() {
               </SelectContent>
             </Select>
             <p className="text-xs text-muted-foreground">
-              Auto-detect automatically switches text direction based on content.
+              Auto-detect switches text direction per message based on content.
             </p>
           </div>
         </section>

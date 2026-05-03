@@ -84,9 +84,9 @@ export function MessageBubble({ message, model, provider }: MessageBubbleProps) 
           {isUser ? (
             <p className="whitespace-pre-wrap">{message.content}</p>
           ) : (
+            <div className="prose prose-sm dark:prose-invert max-w-none prose-p:my-1.5 prose-headings:mt-3 prose-headings:mb-1.5 prose-ul:my-1.5 prose-ol:my-1.5 prose-li:my-0.5 prose-pre:my-2 prose-pre:p-0 prose-pre:bg-transparent">
             <ReactMarkdown
               remarkPlugins={[remarkGfm]}
-              className="prose prose-sm dark:prose-invert max-w-none prose-p:my-1.5 prose-headings:mt-3 prose-headings:mb-1.5 prose-ul:my-1.5 prose-ol:my-1.5 prose-li:my-0.5 prose-pre:my-2 prose-pre:p-0 prose-pre:bg-transparent"
               components={{
                 code({ node, className, children, ...props }) {
                   const match = /language-(\w+)/.exec(className || "");
@@ -143,6 +143,7 @@ export function MessageBubble({ message, model, provider }: MessageBubbleProps) 
             >
               {message.content}
             </ReactMarkdown>
+            </div>
           )}
         </div>
 

@@ -354,6 +354,12 @@ components:
           type: string
         googleApiKey:
           type: string
+        openrouterApiKey:
+          type: string
+        nvidiaApiKey:
+          type: string
+        huggingfaceApiKey:
+          type: string
         defaultModel:
           type: string
         defaultProvider:
@@ -378,6 +384,12 @@ components:
         anthropicApiKey:
           type: string
         googleApiKey:
+          type: string
+        openrouterApiKey:
+          type: string
+        nvidiaApiKey:
+          type: string
+        huggingfaceApiKey:
           type: string
         defaultModel:
           type: string
