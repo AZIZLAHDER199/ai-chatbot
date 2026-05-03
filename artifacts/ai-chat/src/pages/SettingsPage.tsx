@@ -124,6 +124,7 @@ export default function SettingsPage() {
   const [defaultProvider, setDefaultProvider] = useState("openai");
   const [language, setLanguage] = useState<"en" | "ar" | "auto">("auto");
   const [saved, setSaved] = useState(false);
+  const [savedKey, setSavedKey] = useState<string | null>(null);
   const hasPendingKeyChanges =
     !!openaiKey ||
     !!anthropicKey ||
@@ -190,8 +191,36 @@ export default function SettingsPage() {
     setNvidiaKey("");
     setHuggingfaceKey("");
     setSaved(true);
+    setSavedKey(null);
     setTimeout(() => setSaved(false), 2500);
     toast({ title: "Settings saved", description: "Your preferences have been updated." });
+  };
+
+  const handleSaveKeys = async (key: string) => {
+    const updates: Record<string, string> = {};
+    if (key === "openai") updates.openaiApiKey = openaiKey;
+    if (key === "anthropic") updates.anthropicApiKey = anthropicKey;
+    if (key === "google") updates.googleApiKey = googleKey;
+    if (key === "groq") updates.groqApiKey = groqKey;
+    if (key === "openrouter") updates.openrouterApiKey = openrouterKey;
+    if (key === "nvidia") updates.nvidiaApiKey = nvidiaKey;
+    if (key === "huggingface") updates.huggingfaceApiKey = huggingfaceKey;
+
+    await updateSettings.mutateAsync({ data: updates });
+    queryClient.invalidateQueries({ queryKey: getGetSettingsQueryKey() });
+    queryClient.invalidateQueries({ queryKey: getListModelsQueryKey() });
+
+    if (key === "openai") setOpenaiKey("");
+    if (key === "anthropic") setAnthropicKey("");
+    if (key === "google") setGoogleKey("");
+    if (key === "groq") setGroqKey("");
+    if (key === "openrouter") setOpenrouterKey("");
+    if (key === "nvidia") setNvidiaKey("");
+    if (key === "huggingface") setHuggingfaceKey("");
+
+    setSavedKey(key);
+    setTimeout(() => setSavedKey(null), 2500);
+    toast({ title: "API key saved", description: "Your API key has been updated." });
   };
 
   const THEMES = [
@@ -240,68 +269,119 @@ export default function SettingsPage() {
           </p>
 
           <div className="space-y-5">
-            <ApiKeyInput
-              label="OpenAI"
-              value={openaiKey}
-              onChange={setOpenaiKey}
-              placeholder="sk-..."
-              isConfigured={isConfigured.openai}
-              hint="platform.openai.com/api-keys"
-            />
-            <ApiKeyInput
-              label="Anthropic"
-              value={anthropicKey}
-              onChange={setAnthropicKey}
-              placeholder="sk-ant-..."
-              isConfigured={isConfigured.anthropic}
-              hint="console.anthropic.com/settings/keys"
-            />
-            <ApiKeyInput
-              label="Google AI"
-              value={googleKey}
-              onChange={setGoogleKey}
-              placeholder="AIza..."
-              isConfigured={isConfigured.google}
-              hint="aistudio.google.com/app/apikey"
-            />
-            <ApiKeyInput
-              label="Groq"
-              value={groqKey}
-              onChange={setGroqKey}
-              placeholder="gsk_..."
-              isConfigured={isConfigured.groq}
-              hint="console.groq.com/keys — fast hosted open models"
-            />
+            <div className="space-y-3">
+              <div className="flex items-end gap-2">
+                <div className="flex-1">
+                  <ApiKeyInput
+                    label="OpenAI"
+                    value={openaiKey}
+                    onChange={setOpenaiKey}
+                    placeholder="sk-..."
+                    isConfigured={isConfigured.openai}
+                    hint="platform.openai.com/api-keys"
+                  />
+                </div>
+                <Button onClick={() => handleSaveKeys("openai")} disabled={!openaiKey || updateSettings.isPending} size="sm">
+                  {savedKey === "openai" ? <Check className="w-4 h-4" /> : "Save"}
+                </Button>
+              </div>
+              <div className="flex items-end gap-2">
+                <div className="flex-1">
+                  <ApiKeyInput
+                    label="Anthropic"
+                    value={anthropicKey}
+                    onChange={setAnthropicKey}
+                    placeholder="sk-ant-..."
+                    isConfigured={isConfigured.anthropic}
+                    hint="console.anthropic.com/settings/keys"
+                  />
+                </div>
+                <Button onClick={() => handleSaveKeys("anthropic")} disabled={!anthropicKey || updateSettings.isPending} size="sm">
+                  {savedKey === "anthropic" ? <Check className="w-4 h-4" /> : "Save"}
+                </Button>
+              </div>
+              <div className="flex items-end gap-2">
+                <div className="flex-1">
+                  <ApiKeyInput
+                    label="Google AI"
+                    value={googleKey}
+                    onChange={setGoogleKey}
+                    placeholder="AIza..."
+                    isConfigured={isConfigured.google}
+                    hint="aistudio.google.com/app/apikey"
+                  />
+                </div>
+                <Button onClick={() => handleSaveKeys("google")} disabled={!googleKey || updateSettings.isPending} size="sm">
+                  {savedKey === "google" ? <Check className="w-4 h-4" /> : "Save"}
+                </Button>
+              </div>
+              <div className="flex items-end gap-2">
+                <div className="flex-1">
+                  <ApiKeyInput
+                    label="Groq"
+                    value={groqKey}
+                    onChange={setGroqKey}
+                    placeholder="gsk_..."
+                    isConfigured={isConfigured.groq}
+                    hint="console.groq.com/keys — fast hosted open models"
+                  />
+                </div>
+                <Button onClick={() => handleSaveKeys("groq")} disabled={!groqKey || updateSettings.isPending} size="sm">
+                  {savedKey === "groq" ? <Check className="w-4 h-4" /> : "Save"}
+                </Button>
+              </div>
+            </div>
 
             <div className="border-t border-border/50 pt-4">
               <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-4">
                 Additional Providers
               </p>
               <div className="space-y-5">
-                <ApiKeyInput
-                  label="OpenRouter"
-                  value={openrouterKey}
-                  onChange={setOpenrouterKey}
-                  placeholder="sk-or-..."
-                  isConfigured={isConfigured.openrouter}
-                  hint="openrouter.ai/keys — access 300+ models from one key"
-                />
-                <ApiKeyInput
-                  label="NVIDIA NIM"
-                  value={nvidiaKey}
-                  onChange={setNvidiaKey}
-                  placeholder="nvapi-..."
-                  isConfigured={isConfigured.nvidia}
-                  hint="build.nvidia.com — access Nemotron, Llama, Mistral via NVIDIA"
-                />
-                <ApiKeyInput
-                  label="HuggingFace"
-                  value={huggingfaceKey}
-                  onChange={setHuggingfaceKey}
-                  placeholder="hf_..."
-                  isConfigured={isConfigured.huggingface}
-                  hint="huggingface.co/settings/tokens — access open-source models"
-                />
+                <div className="flex items-end gap-2">
+                  <div className="flex-1">
+                    <ApiKeyInput
+                      label="OpenRouter"
+                      value={openrouterKey}
+                      onChange={setOpenrouterKey}
+                      placeholder="sk-or-..."
+                      isConfigured={isConfigured.openrouter}
+                      hint="openrouter.ai/keys — access 300+ models from one key"
+                    />
+                  </div>
+                  <Button onClick={() => handleSaveKeys("openrouter")} disabled={!openrouterKey || updateSettings.isPending} size="sm">
+                    {savedKey === "openrouter" ? <Check className="w-4 h-4" /> : "Save"}
+                  </Button>
+                </div>
+                <div className="flex items-end gap-2">
+                  <div className="flex-1">
+                    <ApiKeyInput
+                      label="NVIDIA NIM"
+                      value={nvidiaKey}
+                      onChange={setNvidiaKey}
+                      placeholder="nvapi-..."
+                      isConfigured={isConfigured.nvidia}
+                      hint="build.nvidia.com — access Nemotron, Llama, Mistral via NVIDIA"
+                    />
+                  </div>
+                  <Button onClick={() => handleSaveKeys("nvidia")} disabled={!nvidiaKey || updateSettings.isPending} size="sm">
+                    {savedKey === "nvidia" ? <Check className="w-4 h-4" /> : "Save"}
+                  </Button>
+                </div>
+                <div className="flex items-end gap-2">
+                  <div className="flex-1">
+                    <ApiKeyInput
+                      label="HuggingFace"
+                      value={huggingfaceKey}
+                      onChange={setHuggingfaceKey}
+                      placeholder="hf_..."
+                      isConfigured={isConfigured.huggingface}
+                      hint="huggingface.co/settings/tokens — access open-source models"
+                    />
+                  </div>
+                  <Button onClick={() => handleSaveKeys("huggingface")} disabled={!huggingfaceKey || updateSettings.isPending} size="sm">
+                    {savedKey === "huggingface" ? <Check className="w-4 h-4" /> : "Save"}
+                  </Button>
+                </div>
               </div>
             </div>
           </div>
