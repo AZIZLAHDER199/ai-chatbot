@@ -229,6 +229,8 @@ export default function SettingsPage() {
     { value: "system", label: "System", icon: <Monitor className="w-3.5 h-3.5" /> },
   ];
 
+  const selectedModel = availableModels.find((m) => m.provider === defaultProvider && m.id === defaultModel);
+
   // Group available models by provider for the dropdown
   const modelsByProvider = availableModels.reduce<Record<string, typeof availableModels>>(
     (acc, m) => {
@@ -397,7 +399,7 @@ export default function SettingsPage() {
             <p className="text-xs text-muted-foreground">Add an API key above to unlock models.</p>
           ) : (
             <div className="space-y-1.5">
-              <Label className="text-sm font-medium">Model</Label>
+              <Label className="text-sm font-medium">Choose company & model</Label>
               <Select
                 value={`${defaultProvider}:${defaultModel}`}
                 onValueChange={(val) => {
@@ -407,7 +409,7 @@ export default function SettingsPage() {
                 }}
               >
                 <SelectTrigger className="w-full">
-                  <SelectValue />
+                  <SelectValue placeholder="Select a model" />
                 </SelectTrigger>
                 <SelectContent>
                   {Object.entries(modelsByProvider).map(([prov, provModels]) => (
@@ -429,6 +431,11 @@ export default function SettingsPage() {
                   ))}
                 </SelectContent>
               </Select>
+              {selectedModel && (
+                <p className="text-xs text-muted-foreground">
+                  {PROVIDER_LABELS[selectedModel.provider] ?? selectedModel.provider} · {selectedModel.description}
+                </p>
+              )}
             </div>
           )}
         </section>
