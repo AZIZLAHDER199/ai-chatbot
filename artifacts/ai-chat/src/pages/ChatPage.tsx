@@ -53,6 +53,12 @@ export default function ChatPage() {
   }, [settings]);
 
   useEffect(() => {
+    if (!conversation?.model) return;
+    setCurrentModel(conversation.model);
+    setCurrentProvider(conversation.provider);
+  }, [conversation?.model, conversation?.provider]);
+
+  useEffect(() => {
     if (conversation?.messages) {
       setLocalMessages(conversation.messages.map((m) => ({
         id: m.id,
