@@ -124,6 +124,14 @@ export default function SettingsPage() {
   const [defaultProvider, setDefaultProvider] = useState("openai");
   const [language, setLanguage] = useState<"en" | "ar" | "auto">("auto");
   const [saved, setSaved] = useState(false);
+  const hasPendingKeyChanges =
+    !!openaiKey ||
+    !!anthropicKey ||
+    !!googleKey ||
+    !!groqKey ||
+    !!openrouterKey ||
+    !!nvidiaKey ||
+    !!huggingfaceKey;
 
   useEffect(() => {
     if (settings) {
@@ -396,7 +404,7 @@ export default function SettingsPage() {
           <Button
             onClick={handleSave}
             disabled={updateSettings.isPending}
-            className="gap-2 min-w-[120px]"
+            className={cn("gap-2 min-w-[120px]", !hasPendingKeyChanges && "hidden")}
           >
             {saved ? (
               <>
