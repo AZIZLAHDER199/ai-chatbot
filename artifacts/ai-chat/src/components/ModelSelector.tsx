@@ -14,6 +14,7 @@ const PROVIDER_LABELS: Record<string, string> = {
   openai: "OpenAI",
   anthropic: "Anthropic",
   google: "Google",
+  groq: "Groq",
   openrouter: "OpenRouter",
   nvidia: "NVIDIA NIM",
   huggingface: "HuggingFace",

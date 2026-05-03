@@ -20,6 +20,10 @@ const AVAILABLE_MODELS = [
   { id: "gemini-2.0-flash", name: "Gemini 2.0 Flash", provider: "google", description: "Google's fastest model", contextWindow: 1000000 },
   { id: "gemini-1.5-pro", name: "Gemini 1.5 Pro", provider: "google", description: "Google's most capable model", contextWindow: 2000000 },
   { id: "gemini-1.5-flash", name: "Gemini 1.5 Flash", provider: "google", description: "Google's fast and versatile model", contextWindow: 1000000 },
+  // Groq
+  { id: "llama-3.3-70b-versatile", name: "Llama 3.3 70B", provider: "groq", description: "Fast Groq-hosted Llama model", contextWindow: 131072 },
+  { id: "llama-3.1-8b-instant", name: "Llama 3.1 8B Instant", provider: "groq", description: "Ultra-fast Groq model", contextWindow: 131072 },
+  { id: "mixtral-8x7b-32768", name: "Mixtral 8x7B", provider: "groq", description: "Mixture-of-experts model via Groq", contextWindow: 32768 },
   // OpenRouter
   { id: "openai/gpt-4o", name: "GPT-4o (OpenRouter)", provider: "openrouter", description: "GPT-4o via OpenRouter", contextWindow: 128000 },
   { id: "anthropic/claude-3.5-sonnet", name: "Claude 3.5 Sonnet (OpenRouter)", provider: "openrouter", description: "Claude 3.5 via OpenRouter", contextWindow: 200000 },
@@ -65,6 +69,7 @@ router.get("/settings", async (req, res) => {
     openaiApiKey: settings.openaiApiKey ? "***configured***" : "",
     anthropicApiKey: settings.anthropicApiKey ? "***configured***" : "",
     googleApiKey: settings.googleApiKey ? "***configured***" : "",
+    groqApiKey: (settings as any).groqApiKey ? "***configured***" : "",
     openrouterApiKey: settings.openrouterApiKey ? "***configured***" : "",
     nvidiaApiKey: settings.nvidiaApiKey ? "***configured***" : "",
     huggingfaceApiKey: settings.huggingfaceApiKey ? "***configured***" : "",
@@ -88,6 +93,7 @@ router.put("/settings", async (req, res) => {
   if (parsed.data.openaiApiKey !== undefined) updates.openaiApiKey = parsed.data.openaiApiKey || null;
   if (parsed.data.anthropicApiKey !== undefined) updates.anthropicApiKey = parsed.data.anthropicApiKey || null;
   if (parsed.data.googleApiKey !== undefined) updates.googleApiKey = parsed.data.googleApiKey || null;
+  if (parsed.data.groqApiKey !== undefined) updates.groqApiKey = parsed.data.groqApiKey || null;
   if (parsed.data.openrouterApiKey !== undefined) updates.openrouterApiKey = parsed.data.openrouterApiKey || null;
   if (parsed.data.nvidiaApiKey !== undefined) updates.nvidiaApiKey = parsed.data.nvidiaApiKey || null;
   if (parsed.data.huggingfaceApiKey !== undefined) updates.huggingfaceApiKey = parsed.data.huggingfaceApiKey || null;
@@ -106,6 +112,7 @@ router.put("/settings", async (req, res) => {
     openaiApiKey: updated.openaiApiKey ? "***configured***" : "",
     anthropicApiKey: updated.anthropicApiKey ? "***configured***" : "",
     googleApiKey: updated.googleApiKey ? "***configured***" : "",
+    groqApiKey: (updated as any).groqApiKey ? "***configured***" : "",
     openrouterApiKey: updated.openrouterApiKey ? "***configured***" : "",
     nvidiaApiKey: updated.nvidiaApiKey ? "***configured***" : "",
     huggingfaceApiKey: updated.huggingfaceApiKey ? "***configured***" : "",
@@ -141,6 +148,7 @@ router.get("/models", async (req, res) => {
       (m.provider === "openai" && !!settings.openaiApiKey) ||
       (m.provider === "anthropic" && !!settings.anthropicApiKey) ||
       (m.provider === "google" && !!settings.googleApiKey) ||
+      (m.provider === "groq" && !!(settings as any).groqApiKey) ||
       (m.provider === "openrouter" && !!settings.openrouterApiKey) ||
       (m.provider === "nvidia" && !!settings.nvidiaApiKey) ||
       (m.provider === "huggingface" && !!settings.huggingfaceApiKey),

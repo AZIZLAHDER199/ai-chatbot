@@ -82,6 +82,11 @@ const PROVIDER_GROUPS = [
     keys: ["google"],
   },
   {
+    label: "Groq",
+    color: "bg-red-500/10 text-red-600 dark:text-red-400",
+    keys: ["groq"],
+  },
+  {
     label: "OpenRouter",
     color: "bg-purple-500/10 text-purple-600 dark:text-purple-400",
     keys: ["openrouter"],
@@ -111,6 +116,7 @@ export default function SettingsPage() {
   const [openaiKey, setOpenaiKey] = useState("");
   const [anthropicKey, setAnthropicKey] = useState("");
   const [googleKey, setGoogleKey] = useState("");
+  const [groqKey, setGroqKey] = useState("");
   const [openrouterKey, setOpenrouterKey] = useState("");
   const [nvidiaKey, setNvidiaKey] = useState("");
   const [huggingfaceKey, setHuggingfaceKey] = useState("");
@@ -131,6 +137,7 @@ export default function SettingsPage() {
     openai: settings?.openaiApiKey === "***configured***",
     anthropic: settings?.anthropicApiKey === "***configured***",
     google: settings?.googleApiKey === "***configured***",
+    groq: (settings as any)?.groqApiKey === "***configured***",
     openrouter: (settings as any)?.openrouterApiKey === "***configured***",
     nvidia: (settings as any)?.nvidiaApiKey === "***configured***",
     huggingface: (settings as any)?.huggingfaceApiKey === "***configured***",
@@ -142,6 +149,7 @@ export default function SettingsPage() {
     openai: "OpenAI",
     anthropic: "Anthropic",
     google: "Google",
+    groq: "Groq",
     openrouter: "OpenRouter",
     nvidia: "NVIDIA NIM",
     huggingface: "HuggingFace",
@@ -157,6 +165,7 @@ export default function SettingsPage() {
     if (openaiKey) updates.openaiApiKey = openaiKey;
     if (anthropicKey) updates.anthropicApiKey = anthropicKey;
     if (googleKey) updates.googleApiKey = googleKey;
+    if (groqKey) updates.groqApiKey = groqKey;
     if (openrouterKey) updates.openrouterApiKey = openrouterKey;
     if (nvidiaKey) updates.nvidiaApiKey = nvidiaKey;
     if (huggingfaceKey) updates.huggingfaceApiKey = huggingfaceKey;
@@ -168,6 +177,7 @@ export default function SettingsPage() {
     setOpenaiKey("");
     setAnthropicKey("");
     setGoogleKey("");
+    setGroqKey("");
     setOpenrouterKey("");
     setNvidiaKey("");
     setHuggingfaceKey("");
@@ -245,6 +255,14 @@ export default function SettingsPage() {
               placeholder="AIza..."
               isConfigured={isConfigured.google}
               hint="aistudio.google.com/app/apikey"
+            />
+            <ApiKeyInput
+              label="Groq"
+              value={groqKey}
+              onChange={setGroqKey}
+              placeholder="gsk_..."
+              isConfigured={isConfigured.groq}
+              hint="console.groq.com/keys — fast hosted open models"
             />
 
             <div className="border-t border-border/50 pt-4">

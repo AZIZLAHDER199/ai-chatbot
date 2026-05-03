@@ -61,6 +61,18 @@ async function callGoogle(apiKey: string, model: string, messages: ChatMessage[]
   };
 }
 
+async function callGroq(apiKey: string, model: string, messages: ChatMessage[]) {
+  const client = new OpenAI({
+    apiKey,
+    baseURL: "https://api.groq.com/openai/v1",
+  });
+  const response = await client.chat.completions.create({ model, messages, max_tokens: 4096 });
+  return {
+    content: response.choices[0]?.message?.content ?? "",
+    tokens: response.usage?.total_tokens ?? 0,
+  };
+}
+
 // Ollama local models (OpenAI-compatible)
 async function callOllama(model: string, messages: ChatMessage[]) {
   const client = new OpenAI({
@@ -177,6 +189,9 @@ router.post("/conversations/:id/messages", async (req, res) => {
     } else if (provider === "google") {
       if (!settings?.googleApiKey) throw new Error("Google API key not configured. Add it in Settings.");
       ({ content: aiContent, tokens } = await callGoogle(settings.googleApiKey, model, chatHistory));
+    } else if (provider === "groq") {
+      if (!(settings as any)?.groqApiKey) throw new Error("Groq API key not configured. Add it in Settings.");
+      ({ content: aiContent, tokens } = await callGroq((settings as any).groqApiKey, model, chatHistory));
     } else if (provider === "openrouter") {
       if (!settings?.openrouterApiKey) throw new Error("OpenRouter API key not configured. Add it in Settings.");
       ({ content: aiContent, tokens } = await callOpenRouter(settings.openrouterApiKey, model, chatHistory));
