@@ -14,6 +14,10 @@ const PROVIDER_LABELS: Record<string, string> = {
   openai: "OpenAI",
   anthropic: "Anthropic",
   google: "Google",
+  openrouter: "OpenRouter",
+  nvidia: "NVIDIA NIM",
+  huggingface: "HuggingFace",
+  ollama: "Local (Ollama)",
 };
 
 export function ModelSelector({ value, provider, onChange, className, disabled }: ModelSelectorProps) {

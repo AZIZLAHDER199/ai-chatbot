@@ -61,14 +61,27 @@ async function callGoogle(apiKey: string, model: string, messages: ChatMessage[]
   };
 }
 
+// Ollama local models (OpenAI-compatible)
+async function callOllama(model: string, messages: ChatMessage[]) {
+  const client = new OpenAI({
+    apiKey: "ollama",
+    baseURL: "http://localhost:11434/v1",
+  });
+  const response = await client.chat.completions.create({ model, messages });
+  return {
+    content: response.choices[0]?.message?.content ?? "",
+    tokens: response.usage?.total_tokens ?? 0,
+  };
+}
+
 // OpenRouter uses OpenAI-compatible API
 async function callOpenRouter(apiKey: string, model: string, messages: ChatMessage[]) {
   const client = new OpenAI({
     apiKey,
     baseURL: "https://openrouter.ai/api/v1",
     defaultHeaders: {
-      "HTTP-Referer": "https://nexus-ai.app",
-      "X-Title": "Nexus AI",
+      "HTTP-Referer": "https://azizgpt.app",
+      "X-Title": "AzizGPT",
     },
   });
   const response = await client.chat.completions.create({ model, messages });
@@ -173,6 +186,8 @@ router.post("/conversations/:id/messages", async (req, res) => {
     } else if (provider === "huggingface") {
       if (!settings?.huggingfaceApiKey) throw new Error("HuggingFace API key not configured. Add it in Settings.");
       ({ content: aiContent, tokens } = await callHuggingFace(settings.huggingfaceApiKey, model, chatHistory));
+    } else if (provider === "ollama") {
+      ({ content: aiContent, tokens } = await callOllama(model, chatHistory));
     } else {
       throw new Error(`Unknown provider: ${provider}`);
     }

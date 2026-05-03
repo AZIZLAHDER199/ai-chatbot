@@ -19,11 +19,13 @@ import {
   Check,
   X,
   BarChart3,
+  LogOut,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@workspace/replit-auth-web";
 
 interface SidebarProps {
   activeConversationId?: string;
@@ -36,6 +38,7 @@ export function Sidebar({ activeConversationId, defaultModel, defaultProvider, o
   const [, navigate] = useLocation();
   const queryClient = useQueryClient();
   const { toast } = useToast();
+  const { user, logout } = useAuth();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState("");
 
@@ -90,7 +93,7 @@ export function Sidebar({ activeConversationId, defaultModel, defaultProvider, o
           <div className="w-6 h-6 rounded-md bg-primary flex items-center justify-center shrink-0">
             <MessageSquare className="w-3.5 h-3.5 text-primary-foreground" />
           </div>
-          <span className="text-sm font-semibold text-sidebar-foreground tracking-tight">Nexus AI</span>
+          <span className="text-sm font-semibold text-sidebar-foreground tracking-tight">AzizGPT</span>
         </div>
       </div>
 
@@ -189,9 +192,9 @@ export function Sidebar({ activeConversationId, defaultModel, defaultProvider, o
       </div>
 
       {/* Stats + Settings Footer */}
-      <div className="mt-auto border-t border-sidebar-border px-3 py-3 space-y-2">
+      <div className="mt-auto border-t border-sidebar-border px-3 py-3 space-y-1.5">
         {stats && (
-          <div className="flex items-center gap-2 px-1">
+          <div className="flex items-center gap-2 px-1 py-0.5">
             <BarChart3 className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
             <span className="text-[10px] text-muted-foreground">
               {stats.totalConversations} chats · {stats.totalMessages} messages
@@ -206,6 +209,33 @@ export function Sidebar({ activeConversationId, defaultModel, defaultProvider, o
           <Settings className="w-3.5 h-3.5" />
           Settings
         </Button>
+        {user && (
+          <div className="flex items-center gap-2 px-1 py-1 rounded-lg">
+            {user.profileImageUrl ? (
+              <img src={user.profileImageUrl} alt="" className="w-6 h-6 rounded-full shrink-0 object-cover" />
+            ) : (
+              <div className="w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center shrink-0">
+                <span className="text-[10px] font-semibold text-primary">
+                  {(user.firstName?.[0] ?? user.email?.[0] ?? "?").toUpperCase()}
+                </span>
+              </div>
+            )}
+            <span className="text-[10px] text-muted-foreground truncate flex-1 min-w-0">
+              {user.firstName ? `${user.firstName}${user.lastName ? ` ${user.lastName}` : ""}` : (user.email ?? "User")}
+            </span>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  onClick={logout}
+                  className="p-1 rounded-md hover:bg-sidebar-accent text-muted-foreground hover:text-sidebar-foreground transition-colors shrink-0"
+                >
+                  <LogOut className="w-3 h-3" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="right"><p>Log out</p></TooltipContent>
+            </Tooltip>
+          </div>
+        )}
       </div>
     </aside>
   );

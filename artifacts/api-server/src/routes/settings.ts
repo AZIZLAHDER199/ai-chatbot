@@ -116,9 +116,26 @@ router.put("/settings", async (req, res) => {
   });
 });
 
+async function getOllamaModels(): Promise<Array<{ id: string; name: string; provider: string; description: string; available: boolean }>> {
+  try {
+    const resp = await fetch("http://localhost:11434/api/tags", { signal: AbortSignal.timeout(2000) });
+    if (!resp.ok) return [];
+    const data = await resp.json() as { models?: Array<{ name: string }> };
+    return (data.models ?? []).map((m) => ({
+      id: m.name,
+      name: m.name,
+      provider: "ollama",
+      description: "Local Ollama model",
+      available: true,
+    }));
+  } catch {
+    return [];
+  }
+}
+
 router.get("/models", async (req, res) => {
   const settings = await getOrCreateSettings();
-  const models = AVAILABLE_MODELS.map((m) => ({
+  const cloudModels = AVAILABLE_MODELS.map((m) => ({
     ...m,
     available:
       (m.provider === "openai" && !!settings.openaiApiKey) ||
@@ -128,7 +145,8 @@ router.get("/models", async (req, res) => {
       (m.provider === "nvidia" && !!settings.nvidiaApiKey) ||
       (m.provider === "huggingface" && !!settings.huggingfaceApiKey),
   }));
-  res.json(models);
+  const ollamaModels = await getOllamaModels();
+  res.json([...cloudModels, ...ollamaModels]);
 });
 
 export default router;
