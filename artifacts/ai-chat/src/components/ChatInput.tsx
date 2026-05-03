@@ -1,11 +1,11 @@
-import { useState, useRef, useEffect, KeyboardEvent } from "react";
-import { SendHorizonal, StopCircle } from "lucide-react";
+import { useState, useRef, useEffect, KeyboardEvent, ChangeEvent } from "react";
+import { SendHorizonal, ImagePlus, X } from "lucide-react";
 import { cn, detectTextDirection } from "@/lib/utils";
 import { ModelSelector } from "./ModelSelector";
 import { Button } from "@/components/ui/button";
 
 interface ChatInputProps {
-  onSend: (content: string, model: string, provider: string) => void;
+  onSend: (content: string, model: string, provider: string, image?: string | null) => void;
   disabled?: boolean;
   model: string;
   provider: string;
@@ -15,7 +15,9 @@ interface ChatInputProps {
 
 export function ChatInput({ onSend, disabled, model, provider, onModelChange, placeholder }: ChatInputProps) {
   const [value, setValue] = useState("");
+  const [image, setImage] = useState<string | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
   const dir = detectTextDirection(value);
 
   useEffect(() => {
@@ -38,12 +40,22 @@ export function ChatInput({ onSend, disabled, model, provider, onModelChange, pl
 
   const handleSend = () => {
     const trimmed = value.trim();
-    if (!trimmed || disabled) return;
-    onSend(trimmed, model, provider);
+    if (!trimmed && !image || disabled) return;
+    onSend(trimmed, model, provider, image);
     setValue("");
+    setImage(null);
     if (textareaRef.current) {
       textareaRef.current.style.height = "auto";
     }
+  };
+
+  const handleImageChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => setImage(typeof reader.result === "string" ? reader.result : null);
+    reader.readAsDataURL(file);
+    e.target.value = "";
   };
 
   const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -55,6 +67,20 @@ export function ChatInput({ onSend, disabled, model, provider, onModelChange, pl
 
   return (
     <div className="border border-border rounded-2xl bg-card shadow-sm overflow-hidden transition-shadow focus-within:shadow-md focus-within:border-primary/50">
+      {image && (
+        <div className="px-3 pt-3">
+          <div className="relative inline-flex">
+            <img src={image} alt="Attachment preview" className="max-h-32 rounded-xl border border-border object-cover" />
+            <button
+              type="button"
+              onClick={() => setImage(null)}
+              className="absolute -top-2 -right-2 h-6 w-6 rounded-full bg-background border border-border flex items-center justify-center"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
       <textarea
         ref={textareaRef}
         value={value}
@@ -71,15 +97,29 @@ export function ChatInput({ onSend, disabled, model, provider, onModelChange, pl
         )}
         style={{ maxHeight: "200px", overflowY: "auto" }}
       />
+      <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleImageChange} />
       <div className="flex items-center justify-between px-3 pb-3 gap-2">
-        <ModelSelector value={model} provider={provider} onChange={onModelChange} disabled={disabled} />
+        <div className="flex items-center gap-2">
+          <ModelSelector value={model} provider={provider} onChange={onModelChange} disabled={disabled} />
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="h-7 w-7 p-0 rounded-lg"
+            onClick={() => fileRef.current?.click()}
+            disabled={disabled}
+            title="Attach image"
+          >
+            <ImagePlus className="w-3.5 h-3.5" />
+          </Button>
+        </div>
         <div className="flex items-center gap-2">
           <span className="text-[10px] text-muted-foreground hidden sm:block">
-            {value.length > 0 ? `${value.length} chars` : "⌘K to focus"}
+            {value.length > 0 ? `${value.length} chars` : image ? "1 image attached" : "⌘K to focus"}
           </span>
           <Button
             onClick={handleSend}
-            disabled={!value.trim() || disabled}
+            disabled={(!value.trim() && !image) || disabled}
             size="sm"
             className="h-7 w-7 p-0 rounded-lg"
           >

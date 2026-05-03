@@ -34,7 +34,7 @@ export default function ChatPage() {
   const [currentModel, setCurrentModel] = useState("gpt-4o-mini");
   const [currentProvider, setCurrentProvider] = useState("openai");
   const [localMessages, setLocalMessages] = useState<Array<{
-    id: string; role: "user" | "assistant"; content: string; createdAt: string;
+    id: string; role: "user" | "assistant"; content: string; createdAt: string; image?: string | null;
   }>>([]);
 
   const { data: settings } = useGetSettings();
@@ -69,13 +69,14 @@ export default function ChatPage() {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [localMessages, isTyping]);
 
-  const handleSend = async (content: string, model: string, provider: string) => {
+  const handleSend = async (content: string, model: string, provider: string, image?: string | null) => {
     if (!conversationId) return;
 
     const userMsg = {
       id: crypto.randomUUID(),
       role: "user" as const,
       content,
+      image,
       createdAt: new Date().toISOString(),
     };
     setLocalMessages((prev) => [...prev, userMsg]);
@@ -84,7 +85,7 @@ export default function ChatPage() {
     try {
       const response = await sendMessage.mutateAsync({
         id: conversationId,
-        data: { content, model, provider },
+        data: { content: image ? `${content}\n\n[Attached image included in UI only]` : content, model, provider },
       });
 
       const assistantMsg = {

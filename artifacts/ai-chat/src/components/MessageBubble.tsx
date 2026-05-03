@@ -11,6 +11,7 @@ interface Message {
   id: string;
   role: "user" | "assistant" | "system";
   content: string;
+  image?: string | null;
   createdAt: string | Date;
   model?: string;
   provider?: string;
@@ -44,7 +45,6 @@ function CopyButton({ text }: { text: string }) {
 
 export function MessageBubble({ message, model, provider }: MessageBubbleProps) {
   const { resolvedTheme } = useTheme();
-  const isDark = resolvedTheme === "dark";
   const dir = detectTextDirection(message.content);
   const isUser = message.role === "user";
 
@@ -75,74 +75,75 @@ export function MessageBubble({ message, model, provider }: MessageBubbleProps) 
           dir={dir}
           className={cn(
             "px-4 py-3 rounded-2xl text-sm leading-relaxed",
-            isUser
-              ? "bg-primary text-primary-foreground rounded-tr-sm"
-              : "bg-card border border-border rounded-tl-sm",
+            isUser ? "bg-primary text-primary-foreground rounded-tr-sm" : "bg-card border border-border rounded-tl-sm",
             dir === "rtl" && "font-[Noto_Sans_Arabic,system-ui,sans-serif]"
           )}
         >
+          {isUser && message.image && (
+            <img src={message.image} alt="Attached" className="mb-3 max-h-64 rounded-xl border border-white/20 object-cover" />
+          )}
           {isUser ? (
             <p className="whitespace-pre-wrap">{message.content}</p>
           ) : (
             <div className="prose prose-sm dark:prose-invert max-w-none prose-p:my-1.5 prose-headings:mt-3 prose-headings:mb-1.5 prose-ul:my-1.5 prose-ol:my-1.5 prose-li:my-0.5 prose-pre:my-2 prose-pre:p-0 prose-pre:bg-transparent">
-            <ReactMarkdown
-              remarkPlugins={[remarkGfm]}
-              components={{
-                code({ node, className, children, ...props }) {
-                  const match = /language-(\w+)/.exec(className || "");
-                  const codeString = String(children).replace(/\n$/, "");
-                  const isInline = !match && !codeString.includes("\n");
+              <ReactMarkdown
+                remarkPlugins={[remarkGfm]}
+                components={{
+                  code({ node, className, children, ...props }) {
+                    const match = /language-(\w+)/.exec(className || "");
+                    const codeString = String(children).replace(/\n$/, "");
+                    const isInline = !match && !codeString.includes("\n");
 
-                  if (isInline) {
+                    if (isInline) {
+                      return (
+                        <code className="px-1.5 py-0.5 rounded-md bg-muted text-foreground font-mono text-[0.8em] border border-border" {...props}>
+                          {children}
+                        </code>
+                      );
+                    }
+
                     return (
-                      <code className="px-1.5 py-0.5 rounded-md bg-muted text-foreground font-mono text-[0.8em] border border-border" {...props}>
-                        {children}
-                      </code>
-                    );
-                  }
-
-                  return (
-                    <div className="relative my-3 rounded-xl overflow-hidden border border-border/50 bg-[#1e1e2e] dark:bg-[#1e1e2e]">
-                      <div className="flex items-center justify-between px-4 py-2 bg-[#2a2a3e] border-b border-white/10">
-                        <span className="text-[10px] font-medium text-white/50 font-mono uppercase tracking-wider">
-                          {match ? match[1] : "code"}
-                        </span>
-                        <CopyButton text={codeString} />
+                      <div className="relative my-3 rounded-xl overflow-hidden border border-border/50 bg-[#1e1e2e] dark:bg-[#1e1e2e]">
+                        <div className="flex items-center justify-between px-4 py-2 bg-[#2a2a3e] border-b border-white/10">
+                          <span className="text-[10px] font-medium text-white/50 font-mono uppercase tracking-wider">
+                            {match ? match[1] : "code"}
+                          </span>
+                          <CopyButton text={codeString} />
+                        </div>
+                        <SyntaxHighlighter
+                          style={oneDark}
+                          language={match ? match[1] : "text"}
+                          PreTag="div"
+                          customStyle={{
+                            margin: 0,
+                            padding: "1rem",
+                            background: "transparent",
+                            fontSize: "0.8rem",
+                            lineHeight: "1.6",
+                          }}
+                        >
+                          {codeString}
+                        </SyntaxHighlighter>
                       </div>
-                      <SyntaxHighlighter
-                        style={oneDark}
-                        language={match ? match[1] : "text"}
-                        PreTag="div"
-                        customStyle={{
-                          margin: 0,
-                          padding: "1rem",
-                          background: "transparent",
-                          fontSize: "0.8rem",
-                          lineHeight: "1.6",
-                        }}
-                      >
-                        {codeString}
-                      </SyntaxHighlighter>
-                    </div>
-                  );
-                },
-                table({ children }) {
-                  return (
-                    <div className="overflow-x-auto my-2 rounded-lg border border-border">
-                      <table className="w-full text-xs">{children}</table>
-                    </div>
-                  );
-                },
-                th({ children }) {
-                  return <th className="px-3 py-2 text-left font-semibold bg-muted border-b border-border">{children}</th>;
-                },
-                td({ children }) {
-                  return <td className="px-3 py-2 border-b border-border/50 last:border-0">{children}</td>;
-                },
-              }}
-            >
-              {message.content}
-            </ReactMarkdown>
+                    );
+                  },
+                  table({ children }) {
+                    return (
+                      <div className="overflow-x-auto my-2 rounded-lg border border-border">
+                        <table className="w-full text-xs">{children}</table>
+                      </div>
+                    );
+                  },
+                  th({ children }) {
+                    return <th className="px-3 py-2 text-left font-semibold bg-muted border-b border-border">{children}</th>;
+                  },
+                  td({ children }) {
+                    return <td className="px-3 py-2 border-b border-border/50 last:border-0">{children}</td>;
+                  },
+                }}
+              >
+                {message.content}
+              </ReactMarkdown>
             </div>
           )}
         </div>
